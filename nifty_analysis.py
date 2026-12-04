@@ -34,7 +34,7 @@ def analyze_with_ai(nifty_data, bn_data):
     {bn_data}
     """
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt
     )
     return response.text
@@ -53,4 +53,3 @@ if __name__ == "__main__":
     nifty_df, bn_df = get_market_data()
     report = analyze_with_ai(nifty_df, bn_df)
     send_telegram(report)
-  
