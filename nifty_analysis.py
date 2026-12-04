@@ -1,4 +1,5 @@
 import os
+import time
 import requests
 import yfinance as yf
 from google import genai
@@ -33,11 +34,21 @@ def analyze_with_ai(nifty_data, bn_data):
     BANK NIFTY Data:
     {bn_data}
     """
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt
-    )
-    return response.text
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.5-flash"]
+    
+    for model_name in models_to_try:
+        for attempt in range(2):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt
+                )
+                return response.text
+            except Exception as e:
+                print(f"{model_name} attempt {attempt+1} failed: {e}")
+                time.sleep(5)
+                
+    return "⚠️ Google AI server temporarily busy-a iruku. Konjam neram kazhichu try pannunga."
 
 def send_telegram(message):
     tg_url = "https://" + "api.telegram.org" + f"/bot{TELEGRAM_TOKEN}/sendMessage"
